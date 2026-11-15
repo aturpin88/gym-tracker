@@ -310,6 +310,30 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);min-
 .nt-link{background:none;border:none;color:var(--ink2);font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;padding:0;}
 .nt-link:hover{color:var(--ink);}
 .nt-sheet2{z-index:1200;}
+.nt-eq{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;text-align:center;margin-bottom:12px;}
+.nt-eq b{display:block;font-family:'DM Mono',monospace;font-size:20px;font-weight:600;color:var(--ink);line-height:1.15;}
+.nt-eq span{font-size:9px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.6px;}
+.nt-eq i{font-style:normal;color:var(--ink2);font-size:16px;}
+.nt-eq .left b{color:var(--green);}.nt-eq .over b{color:var(--danger);}
+.nt-usuals{display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px 10px;border-top:1px solid var(--line);}
+.nt-usual{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:16px;padding:7px 11px;font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.nt-usual b{font-family:'DM Mono',monospace;font-weight:500;color:var(--ink2);margin-left:5px;}
+.nt-dock{position:fixed;left:0;right:0;bottom:calc(52px + env(safe-area-inset-bottom));display:flex;gap:8px;padding:10px 16px;background:var(--bg);border-top:1px solid var(--line);z-index:240;}
+.nt-dock-search{flex:1;min-width:0;height:46px;border-radius:12px;background:var(--white);border:1px solid var(--line);color:var(--ink2);font-size:14px;display:flex;align-items:center;gap:8px;padding:0 14px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.nt-dock-btn{width:46px;height:46px;flex-shrink:0;border-radius:12px;background:var(--white);border:1px solid var(--line);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.nt-row-kcal{font-family:'DM Mono',monospace;font-size:13px;color:var(--ink);text-align:right;flex-shrink:0;}
+.nt-row-kcal small{display:block;font-size:10px;color:var(--ink2);}
+.nt-qadd{width:34px;height:34px;border-radius:17px;border:1px solid var(--line);background:var(--bg);color:var(--green);font-size:18px;line-height:1;cursor:pointer;flex-shrink:0;font-family:'DM Sans',sans-serif;}
+.nt-qadd.done{background:var(--green);color:#06150F;border-color:var(--green);}
+.nt-pbig{display:flex;align-items:baseline;gap:6px;margin:2px 0 4px;}
+.nt-pbig b{font-family:'DM Mono',monospace;font-size:34px;font-weight:600;color:var(--ink);line-height:1.1;}
+.nt-pbig span{font-size:12px;color:var(--ink2);}
+.nt-pmac{display:flex;gap:16px;font-family:'DM Mono',monospace;font-size:12px;color:var(--ink2);margin-bottom:14px;}
+.nt-pmac b{color:var(--ink);font-weight:600;}
+.nt-undo{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;z-index:1300;background:#06060C;border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:12px;font-size:13px;color:var(--ink);transition:opacity .25s,transform .25s;max-width:calc(100vw - 32px);box-shadow:0 4px 20px rgba(0,0,0,.5);}
+.nt-undo.show{opacity:1;transform:translateX(-50%);pointer-events:auto;}
+.nt-undo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.nt-undo button{background:none;border:1px solid var(--line);color:var(--accent);font-weight:700;border-radius:7px;padding:6px 10px;cursor:pointer;font-family:inherit;flex-shrink:0;}
 #subnav{overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 8px;}
 #subnav::-webkit-scrollbar{display:none;}
 #subnav .stab{padding:10px 12px;}
@@ -3771,7 +3795,16 @@ const NT_COLL={foods:'foods',days:'nutrition',meals:'meals',checkins:'checkins'}
 const OFF_SEARCH='https://world.openfoodfacts.org/cgi/search.pl';
 const OFF_SPAIN='&tagtype_0=countries&tag_contains_0=contains&tag_0=spain'; // only products sold in Spain
 const OFF_PRODUCT='https://world.openfoodfacts.org/api/v2/product/';
-const OFF_FIELDS='code,product_name,product_name_es,brands,nutriments,serving_quantity,serving_quantity_unit,image_front_small_url';
+const OFF_FIELDS='code,product_name,product_name_es,brands,nutriments,serving_quantity,serving_quantity_unit,serving_size,image_front_small_url';
+// Everyday portions for common foods, so you can pick "1 egg" instead of typing grams
+const NT_UNITS={'Egg, whole':[['1 egg',50]],'Egg white':[['1 egg white',33]],'Banana':[['1 medium',120]],'Apple':[['1 medium',180]],
+  'Orange':[['1 medium',150]],'Kiwi':[['1 kiwi',75]],'Avocado':[['½ avocado',75]],'Olive oil':[['1 tbsp',13.5],['1 tsp',4.5]],
+  'Butter':[['1 tbsp',14]],'Peanut butter':[['1 tbsp',16]],'Honey':[['1 tbsp',21]],'White bread':[['1 slice',30]],'Wholemeal bread':[['1 slice',35]],
+  'Milk, whole':[['1 glass',250]],'Milk, semi-skimmed':[['1 glass',250]],'Milk, skimmed':[['1 glass',250]],'Almonds':[['1 handful',30]],
+  'Walnuts':[['1 handful',30]],'Oats':[['1 bowl',60]],'Strawberries':[['1 cup',150]],'Blueberries':[['1 handful',80]],'Tomato':[['1 medium',120]],
+  'Carrot':[['1 medium',60]],'Chicken breast, raw':[['1 fillet',150]],'Salmon, raw':[['1 fillet',125]],'Tuna, canned in water, drained':[['1 can',56]],
+  'Potato, raw':[['1 medium',170]],'Sweet potato, raw':[['1 medium',150]],'Yogurt, plain, 0% fat':[['1 pot',125]],'Greek yogurt, plain':[['1 pot',125]],
+  'White rice, cooked':[['1 cup',160]],'Pasta, cooked':[['1 plate',200]],'Cottage cheese':[['1 tub',200]]};
 const BARCODE_LIB='https://cdn.jsdelivr.net/npm/barcode-detector@3.2.2/ponyfill/+esm';
 // Unpackaged food, approximate values per 100 g: name, kcal, protein, carbs, fat, fibre (carbs exclude fibre, as on EU labels)
 const NT_GENERIC=[
@@ -3874,7 +3907,60 @@ function ntNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/
 function ntFoods(){return Object.values(nutri.foods).filter(f=>!f.deleted);}
 function ntGeneric(){
   return NT_GENERIC.map(([name,kcal,protein,carbs,fat,fiber])=>({id:'g_'+ntNorm(name).replace(/[^a-z0-9]+/g,'_'),name,brand:'Generic',
-    per100:{kcal,protein,carbs,fat,fiber,sugar:null,salt:null},serving:null,source:'generic'}));
+    per100:{kcal,protein,carbs,fat,fiber,sugar:null,salt:null},serving:null,units:NT_UNITS[name]||null,source:'generic'}));
+}
+// ── portions: named servings, and the amount a tap adds ──
+function ntFmtG(g){return String(Math.round(g*10)/10);}
+function ntUnitLabel(label,g){return /\d\s*(g|ml)\b/i.test(label)?label:`${label} (${ntFmtG(g)} g)`;}
+function ntUnits(f){
+  const u=(f.units||(f.source==='generic'?null:NT_UNITS[f.name])||[]).slice();
+  if(f.serving&&!u.some(x=>Math.abs(x[1]-f.serving)<0.01))u.push([f.servingLabel||'1 serving',f.serving]);
+  return u;
+}
+// What one tap adds: what I had last time, else the product's serving, else 100 g
+function ntDefaultPortion(f){
+  const u=ntUnits(f);
+  const named=g=>{const m=u.find(x=>Math.abs(x[1]-g)<0.01);return m?ntUnitLabel(m[0],m[1]):ntFmtG(g)+' g';};
+  if(f.lastGrams>0)return{g:f.lastGrams,label:named(f.lastGrams)};
+  if(u.length)return{g:u[0][1],label:ntUnitLabel(u[0][0],u[0][1])};
+  return{g:100,label:'100 g'};
+}
+// ── tidy Open Food Facts entries before showing them ──
+function ntFixCase(s,words){
+  const letters=s.replace(/[^A-Za-zÀ-ÿ]/g,'');
+  if(!letters||(letters!==letters.toUpperCase()&&letters!==letters.toLowerCase()))return s;
+  s=s.toLowerCase();
+  return words?s.replace(/(^|[\s\-'])(\p{L})/gu,(m,a,c)=>a+c.toUpperCase()):s.charAt(0).toUpperCase()+s.slice(1);
+}
+function ntTidyName(name,brand){
+  let s=ntFixCase(String(name||'').replace(/\s+/g,' ').trim(),false);
+  const b=ntNorm(brand);
+  // "Hacendado yogur griego" from Hacendado → "Yogur griego"
+  if(b&&s.length>brand.length+3&&ntNorm(s.slice(0,brand.length))===b&&/[\s\-–:,]/.test(s.charAt(brand.length))){
+    s=s.slice(brand.length).replace(/^[\s\-–:,]+/,'');s=s.charAt(0).toUpperCase()+s.slice(1);
+  }
+  return s;
+}
+function ntServingLabel(raw){
+  let s=String(raw||'').replace(/\s+/g,' ').trim();
+  if(!s||/^[\d.,]+\s*(g|gr|ml)\.?$/i.test(s))return null; // only a weight: "1 serving" says it better
+  s=s.replace(/\(.*?\)/g,'').trim();
+  return s&&s.length<=30&&!s.includes('�')&&!/^\d+([.,]\d+)?\s*(g|ml)/i.test(s)?s.toLowerCase():null;
+}
+// "Dia Retail España S.A.U." → "Dia", "Danone S.A." → "Danone"
+function ntTidyBrand(b){
+  let s=ntFixCase(String(b||'').split(',')[0].trim(),true);
+  s=s.replace(/^centros comerciales\s+/i,'').replace(/\s+retail\b.*$/i,'')
+    .replace(/[\s,]+(s\.?\s?a\.?(\s?u\.?)?|s\.?\s?l\.?(\s?u\.?)?|s\.?\s?coop\b.*|españa|espana|france|spain)\.?$/i,'').trim();
+  return s.includes('�')?'':s;
+}
+// Leave out entries with missing macros or numbers that don't add up
+function ntOffGood(f){
+  const p=f.per100;
+  if(!f.name||f.name==='Unnamed product'||[p.kcal,p.protein,p.carbs,p.fat].some(v=>v==null))return false;
+  if(p.kcal<0||p.kcal>950||p.protein>100||p.carbs>100||p.fat>100)return false;
+  const est=4*p.protein+4*p.carbs+9*p.fat;
+  return Math.abs(est-p.kcal)<=Math.max(60,p.kcal*0.35);
 }
 function ntMealLabel(id){return NT_MEALS.find(m=>m.id===id)?.label||id;}
 function ntFromOff(p){
@@ -3883,19 +3969,35 @@ function ntFromOff(p){
   if(kcal==null&&v('energy-kj_100g')!=null)kcal=Math.round(v('energy-kj_100g')/4.184);
   const sq=ntNum(p.serving_quantity),unit=String(p.serving_quantity_unit||'g').toLowerCase();
   const code=String(p.code||'').replace(/\D/g,'');
-  return{id:'off_'+code,barcode:code,name:String(p.product_name_es||p.product_name||'').trim()||'Unnamed product',
-    brand:String(p.brands||'').split(',')[0].trim(),image:p.image_front_small_url||null,source:'off',
+  const brand=ntTidyBrand(p.brands);
+  const serving=sq>0&&sq<=2000&&(unit==='g'||unit==='ml')?Math.round(sq*10)/10:null;
+  return{id:'off_'+code,barcode:code,name:ntTidyName(p.product_name_es||p.product_name,brand)||'Unnamed product',
+    brand,image:p.image_front_small_url||null,source:'off',
     per100:{kcal,protein:v('proteins_100g'),carbs:v('carbohydrates_100g'),fat:v('fat_100g'),fiber:v('fiber_100g'),sugar:v('sugars_100g'),salt:v('salt_100g')},
-    serving:sq>0&&(unit==='g'||unit==='ml')?Math.round(sq):null};
+    serving,servingLabel:serving?ntServingLabel(p.serving_size):null};
 }
-async function ntFetch(url){
+// Open Food Facts often answers "busy" (502/503) for a moment: wait a second and ask once more before giving up
+async function ntFetch(url,retry=true){
+  try{return await ntFetchOnce(url);}
+  catch(e){
+    if(!retry||!e.busy)throw e;
+    await new Promise(r=>setTimeout(r,1200));
+    return ntFetchOnce(url);
+  }
+}
+async function ntFetchOnce(url){
+  const busy=m=>Object.assign(new Error(m),{busy:true});
   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),15000);
   let r;
   try{r=await fetch(url,{signal:ctl.signal});}
-  catch(e){throw new Error(navigator.onLine===false?'You are offline.':'Open Food Facts did not answer. It allows about 10 searches a minute, so wait a minute and try again.');}
+  catch(e){ // its "busy" answers come without the headers browsers need, so they also land here
+    if(navigator.onLine===false)throw new Error('You are offline.');
+    throw busy('The product database is busy right now. Your foods and common foods still work; press Enter in a moment to try products again.');
+  }
   finally{clearTimeout(timer);}
   if(r.status===404)return null;
   if(r.status===429)throw new Error('Too many searches in a row. Wait a minute and try again.');
+  if(r.status===502||r.status===503||r.status===504)throw busy('The product database is busy right now. Your foods and common foods still work; press Enter in a moment to try products again.');
   if(!r.ok)throw new Error(`Open Food Facts had a problem (${r.status}). Try again later.`);
   return r.json();
 }
@@ -3928,14 +4030,20 @@ function ntDayHtml(){
         <div class="nt-entry-name">${escHtml(e.name)}</div><div class="nt-entry-sub">${sub.join(' · ')}</div></div>
         <div class="nt-entry-kcal">${ntR(n.kcal)}<small>kcal</small></div></div>`;
     }).join('');
-    const foot=[];
-    if(!es.length&&yCount)foot.push(`<button class="nt-link" onclick="ntCopyMeal('${m.id}')">↺ Copy yesterday's ${m.label.toLowerCase()} (${yCount})</button>`);
-    if(es.length)foot.push(`<button class="nt-link" onclick="ntSaveMealAs('${m.id}')">☆ Save as meal</button>`);
+    // One-tap suggestions: yesterday's meal, and foods you often have at this meal
+    const chips=[];
+    if(!es.length&&yCount)chips.push(`<button class="nt-usual" onclick="ntCopyMeal('${m.id}')">↺ Same as yesterday<b>${ntR(ntSum(yest.filter(e=>e.meal===m.id)).kcal)}</b></button>`);
+    ntUsual(m.id,new Set(es.map(e=>e.foodId))).forEach(f=>{
+      const d=ntDefaultPortion(f);
+      chips.push(`<button class="nt-usual" onclick="ntQuickAdd('${f.id}','${m.id}')" aria-label="Add ${escHtml(f.name)}, ${escHtml(d.label)}">＋ ${escHtml(f.name)}<b>${ntR(ntScale(f.per100,d.g).kcal)}</b></button>`);
+    });
+    const foot=es.length?`<div class="nt-meal-foot"><button class="nt-link" onclick="ntSaveMealAs('${m.id}')">☆ Save as meal</button></div>`:'';
     return`<div class="nt-meal"><div class="nt-meal-head"><div class="nt-meal-title">${m.label}</div>
       <div class="nt-meal-kcal">${es.length?ntR(ntSum(es).kcal)+' kcal':''}</div>
       <button class="nt-add" onclick="ntOpenAdd('${m.id}')" aria-label="Add to ${m.label}">+</button></div>
-      ${rows}${foot.length?`<div class="nt-meal-foot">${foot.join('')}</div>`:''}</div>`;
+      ${rows}${chips.length?`<div class="nt-usuals">${chips.join('')}</div>`:''}${foot}</div>`;
   }).join('');
+  const over=left!=null&&left<0;
   return`
     <div class="nt-datebar">
       <button onclick="ntGo(-1)" aria-label="Previous day">‹</button>
@@ -3943,9 +4051,10 @@ function ntDayHtml(){
       <button onclick="ntGo(1)" aria-label="Next day">›</button>
     </div>
     <div class="nt-sum">
-      <div class="nt-sum-top">
-        <div class="nt-kcal">${ntR(tot.kcal)} <span>/ ${ntR(tg.kcal)} kcal</span></div>
-        <div class="nt-left">${left==null?'':`${left>=0?'left':'over'}<b>${ntR(Math.abs(left))}</b>`}</div>
+      <div class="nt-eq">
+        <div><b>${ntR(tg.kcal)}</b><span>Goal</span></div><i>−</i>
+        <div><b>${ntR(tot.kcal)}</b><span>Food</span></div><i>=</i>
+        <div class="${over?'over':'left'}"><b>${left==null?'—':ntR(Math.abs(left))}</b><span>${over?'Over':'Left'}</span></div>
       </div>
       <div class="nt-bar"><i style="width:${pct(tot.kcal,tg.kcal)}%;background:${left!=null&&left<-tg.kcal*0.05?'var(--danger)':NT_COLORS.kcal}"></i></div>
       <div class="nt-macros">${macro('protein','Protein')}${macro('carbs','Carbs')}${macro('fat','Fat')}${macro('fiber','Fibre')}</div>
@@ -3953,9 +4062,55 @@ function ntDayHtml(){
     </div>
     ${ntWeightCard()}
     ${meals}
-    <div style="text-align:center;font-size:10px;color:var(--muted);margin-top:14px">Product data from <a href="https://openfoodfacts.org" target="_blank" rel="noopener" style="color:var(--ink2)">Open Food Facts</a>, under the ODbL</div>`;
+    <div style="text-align:center;font-size:10px;color:var(--ink2);margin-top:14px">Product data from <a href="https://openfoodfacts.org" target="_blank" rel="noopener" style="color:var(--ink2)">Open Food Facts</a>, under the ODbL</div>
+    <div style="height:72px"></div>
+    <div class="nt-dock">
+      <button class="nt-dock-search" onclick="ntOpenAdd(ntGuessMeal())">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search food</button>
+      <button class="nt-dock-btn" onclick="ntMeal=ntGuessMeal();ntMode='day';ntStartScan()" aria-label="Scan a barcode">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></button>
+      <button class="nt-dock-btn" onclick="ntMeal=ntGuessMeal();ntMode='day';ntOpenQuick()" aria-label="Quick add calories">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></button>
+    </div>`;
 }
 function ntGo(n){ntDate=n?ntShift(ntDate,n):ntDay();ntDateManual=ntDate!==ntDay();renderNutrition();}
+// The meal you're most likely logging right now
+function ntGuessMeal(){const h=new Date().getHours()+new Date().getMinutes()/60;return h<11?'breakfast':h<16?'lunch':h<19?'snacks':h<23?'dinner':'snacks';}
+// Foods you've had at this meal at least twice in the last 4 weeks, most frequent first
+function ntUsual(meal,skip){
+  const since=ntShift(ntDate,-28),count={};
+  for(const [d,day] of Object.entries(nutri.days)){
+    if(d<since||d>=ntDate)continue;
+    for(const e of day.entries||[]){if(e.meal===meal&&e.foodId)count[e.foodId]=(count[e.foodId]||0)+1;}
+  }
+  return Object.entries(count).filter(([id,c])=>c>=2&&!skip.has(id)&&nutri.foods[id]&&!nutri.foods[id].deleted&&nutri.foods[id].per100)
+    .sort((a,b)=>b[1]-a[1]).slice(0,3).map(([id])=>nutri.foods[id]);
+}
+// One tap: add the usual amount, keep the sheet open for the next item, offer Undo
+let ntJustAdded=new Set(),ntUndoFn=null,ntUndoTimer=null;
+function ntQuickAdd(id,meal){
+  const f=ntPick[id]||nutri.foods[id];if(!f||!f.per100)return;
+  meal=meal||ntMeal;
+  const d=ntDefaultPortion(f),kcal=ntScale(f.per100,d.g).kcal;
+  ntAddEntry(f,d.g,meal);
+  const eid=nutri.days[ntDate].entries[nutri.days[ntDate].entries.length-1].id;
+  ntRemember(f,d.g);ntSave('days',ntDate);
+  ntJustAdded.add(id);renderNutrition();ntRenderList();
+  ntShowUndo(`${f.name} · ${ntR(kcal)} kcal → ${ntMealLabel(meal)}`,()=>{
+    const day=nutri.days[ntDate];if(!day)return;
+    day.entries=day.entries.filter(x=>x.id!==eid);ntJustAdded.delete(id);
+    const lib=nutri.foods[f.id];if(lib&&lib.uses>0){lib.uses--;ntSave('foods',f.id);}
+    ntSave('days',ntDate);renderNutrition();ntRenderList();
+  });
+}
+function ntShowUndo(msg,fn){
+  let el=document.getElementById('nt-undo');
+  if(!el){el=document.createElement('div');el.id='nt-undo';el.className='nt-undo';el.setAttribute('role','status');document.body.appendChild(el);}
+  ntUndoFn=fn;
+  el.innerHTML=`<span>${escHtml(msg)}</span><button onclick="ntDoUndo()">Undo</button>`;
+  el.classList.add('show');clearTimeout(ntUndoTimer);ntUndoTimer=setTimeout(()=>el.classList.remove('show'),5000);
+}
+function ntDoUndo(){const fn=ntUndoFn;ntUndoFn=null;document.getElementById('nt-undo')?.classList.remove('show');if(fn)fn();}
 
 // ── sheets ──
 function ntSheet(id,html){
@@ -3975,32 +4130,54 @@ function ntHead(title,sub,closeId){
 // Add to a meal: my foods first (instant), Open Food Facts only when asked (it allows 10 searches a minute)
 function ntOpenAdd(meal){
   if(meal){ntMeal=meal;ntMode='day';}
-  ntQuery='';ntOnline=null;ntPortion=null;
+  ntQuery='';ntOnline=null;ntPortion=null;ntJustAdded=new Set();clearTimeout(ntOffTimer);
   const rec=ntMode==='recipe';
-  ntSheet('nt-sheet',`${ntHead(rec?'Add ingredient':'Add to '+ntMealLabel(meal),rec?escHtml(ntRecipe.name||'New recipe'):fmtDate(ntDate),'nt-sheet')}
+  ntSheet('nt-sheet',`${ntHead(rec?'Add ingredient':`Add to <span id="nt-meal-name">${ntMealLabel(meal)}</span>`,rec?escHtml(ntRecipe.name||'New recipe'):`<span id="nt-meal-sum">${fmtDate(ntDate)}</span>`,'nt-sheet')}
     <div class="nt-search">
-      <input id="nt-q" class="nt-input" type="search" enterkeyhint="search" placeholder="Search foods" autocomplete="off"
-        oninput="ntQuery=this.value;ntOnline=null;ntRenderList()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();ntSearchOnline()}">
-      <button class="nt-scan" onclick="ntStartScan()" aria-label="Scan barcode">📷</button>
+      <input id="nt-q" class="nt-input" type="search" enterkeyhint="search" placeholder="Search foods and products" autocomplete="off" aria-label="Search foods"
+        oninput="ntQuery=this.value;ntOnline=ntOffCache.get(ntNorm(this.value.trim()))||null;ntQueueOnline();ntRenderList()"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();ntSearchOnline()}">
+      <button class="nt-scan" onclick="ntStartScan()" aria-label="Scan barcode">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></button>
     </div>
-    <div class="nt-actions">
-      <button class="nt-chip" onclick="ntSearchOnline()">🌐 Search online</button>
+    ${rec?'':`<div class="nt-actions">${NT_MEALS.map(m=>`<button class="nt-chip${m.id===meal?' on':''}" onclick="ntSwitchMeal(this,'${m.id}')">${m.label}</button>`).join('')}</div>`}
+    <div id="nt-list"></div>
+    <div class="nt-actions" style="margin-top:14px">
       <button class="nt-chip" onclick="ntOpenEditor()">✏️ New food</button>
-      ${rec?'':'<button class="nt-chip" onclick="ntOpenQuick()">⚡ Quick add</button>'}
-    </div>
-    <div id="nt-list"></div>`);
+      ${rec?'':'<button class="nt-chip" onclick="ntOpenQuick()">⚡ Quick add calories</button>'}
+    </div>`);
   ntRenderList();
+}
+function ntSwitchMeal(btn,meal){
+  ntMeal=meal;
+  btn.parentElement.querySelectorAll('.nt-chip').forEach(b=>b.classList.toggle('on',b===btn));
+  const n=document.getElementById('nt-meal-name');if(n)n.textContent=ntMealLabel(meal);
+  ntRenderList();
+}
+// Product search runs by itself once you pause typing. Open Food Facts allows ~10 searches a minute,
+// so results are kept for the session and automatic searches stop at 8 a minute (Enter still works).
+const ntOffCache=new Map();let ntOffTimes=[],ntOffTimer=null;
+function ntQueueOnline(){
+  clearTimeout(ntOffTimer);ntOffTimer=null;
+  const q=ntQuery.trim();
+  if(q.length<3||ntOffCache.has(ntNorm(q)))return;
+  ntOffTimer=setTimeout(()=>ntSearchOnline(true),650);
 }
 function ntRenderList(){
   const el=document.getElementById('nt-list');if(!el)return;
   ntPick={};
   const toks=ntNorm(ntQuery).trim().split(/\s+/).filter(Boolean);
   const hit=(...s)=>{const h=ntNorm(s.join(' '));return toks.every(t=>h.includes(t));};
+  const rec=ntMode==='recipe';
+  // Each row: name, brand · usual portion, kcal for that portion, and ＋ to add it in one tap
   const foodRow=f=>{
     ntPick[f.id]=f;
-    const p=f.per100||{},sub=[f.brand,`${ntR(p.kcal)} kcal · P ${ntR(p.protein)} · C ${ntR(p.carbs)} · F ${ntR(p.fat)} per 100 g`].filter(Boolean);
+    const d=ntDefaultPortion(f),done=ntJustAdded.has(f.id);
+    const sub=[f.brand&&f.brand!=='Generic'?f.brand:'',d.label,f.uses>1?`logged ${f.uses}×`:''].filter(Boolean);
     return`<div class="nt-row" onclick="ntOpenPortion('${f.id}')">${f.image?`<img src="${escHtml(f.image)}" alt="" loading="lazy" onerror="this.remove()">`:''}
-      <div class="nt-entry-main"><div class="nt-entry-name">${escHtml(f.name)}</div><div class="nt-entry-sub">${sub.map(escHtml).join(' · ')}</div></div></div>`;
+      <div class="nt-entry-main"><div class="nt-entry-name">${escHtml(f.name)}</div><div class="nt-entry-sub">${sub.map(escHtml).join(' · ')}</div></div>
+      <div class="nt-row-kcal">${ntR(ntScale(f.per100,d.g).kcal)}<small>kcal</small></div>
+      ${rec?'':`<button class="nt-qadd${done?' done':''}" onclick="event.stopPropagation();ntQuickAdd('${f.id}')" aria-label="Add ${escHtml(f.name)}, ${escHtml(d.label)}">${done?'✓':'+'}</button>`}</div>`;
   };
   const mealRow=m=>{
     const t=ntSum(m.items);
@@ -4011,39 +4188,61 @@ function ntRenderList(){
   };
   let html='';
   const yest=ntDayEntries(ntShift(ntDate,-1)).filter(e=>e.meal===ntMeal);
-  const rec=ntMode==='recipe';
+  if(!rec){
+    const s=document.getElementById('nt-meal-sum'),es=ntDayEntries(ntDate).filter(e=>e.meal===ntMeal);
+    if(s)s.textContent=`${fmtDate(ntDate)} · ${es.length?ntR(ntSum(es).kcal)+' kcal in '+ntMealLabel(ntMeal).toLowerCase()+' so far':'nothing logged yet'}`;
+  }
   if(!rec&&!toks.length&&yest.length&&!ntDayEntries(ntDate).some(e=>e.meal===ntMeal))
     html+=`<div class="nt-row" onclick="ntCopyMeal('${ntMeal}')"><div class="nt-entry-main">
       <div class="nt-entry-name">↺ Copy yesterday's ${ntMealLabel(ntMeal).toLowerCase()}</div>
       <div class="nt-entry-sub">${yest.map(e=>escHtml(e.name)).join(', ')}</div></div></div>`;
   const saved=rec?[]:Object.values(nutri.meals).filter(m=>!m.deleted&&(!toks.length||hit(m.name)));
   if(saved.length)html+=`<div class="nt-sec">Saved meals</div>`+saved.map(mealRow).join('');
-  const mine=ntFoods().filter(f=>!(rec&&f.source==='recipe')&&(!toks.length||hit(f.name,f.brand,f.barcode))).sort((a,b)=>(b.lastUsed||0)-(a.lastUsed||0));
-  if(mine.length)html+=`<div class="nt-sec">${toks.length?'My foods':'Recent'}</div>`+mine.slice(0,30).map(foodRow).join('');
+  // Yours first: when searching, the foods you log most; otherwise the ones you logged most recently
+  const mine=ntFoods().filter(f=>f.per100&&!(rec&&f.source==='recipe')&&(!toks.length||hit(f.name,f.brand,f.barcode)))
+    .sort((a,b)=>toks.length?((b.uses||0)-(a.uses||0))||((b.lastUsed||0)-(a.lastUsed||0)):(b.lastUsed||0)-(a.lastUsed||0));
+  if(mine.length)html+=`<div class="nt-sec">${toks.length?'Yours':'Recent'}</div>`+mine.slice(0,toks.length?12:20).map(foodRow).join('');
   if(toks.length){
     const gen=ntGeneric().filter(f=>!nutri.foods[f.id]&&hit(f.name));
-    if(gen.length)html+=`<div class="nt-sec">Generic · approximate</div>`+gen.map(foodRow).join('');
+    if(gen.length)html+=`<div class="nt-sec">Common foods</div>`+gen.slice(0,8).map(foodRow).join('');
   }
-  if(ntOnline==='loading')html+=`<div class="nt-sec">Open Food Facts</div><div class="nt-note">Searching…</div>`;
-  else if(ntOnline?.error)html+=`<div class="nt-sec">Open Food Facts</div><div class="nt-note">${escHtml(ntOnline.error)}</div>`;
-  else if(ntOnline?.items)html+=`<div class="nt-sec">Open Food Facts · Spain</div>`+(ntOnline.items.length?ntOnline.items.map(foodRow).join('')
-    :`<div class="nt-note">Nothing found for “${escHtml(ntOnline.q)}”. Try fewer words, scan the barcode, or add it as a new food.</div>`);
-  else if(toks.length)html+=`<button class="nt-secondary" onclick="ntSearchOnline()">🌐 Search Open Food Facts for “${escHtml(ntQuery.trim())}”</button>`;
+  const offHead=`<div class="nt-sec">Products sold in Spain</div>`;
+  if(ntOnline==='loading')html+=offHead+`<div class="nt-note">Looking for products…</div>`;
+  else if(ntOnline?.error)html+=offHead+`<div class="nt-note">${escHtml(ntOnline.error)}</div>`;
+  else if(ntOnline?.items){
+    const items=ntOnline.items.filter(f=>!mine.slice(0,12).some(m=>m.id===f.id));
+    html+=offHead+(items.length?items.map(foodRow).join('')
+      :`<div class="nt-note">No other products found for “${escHtml(ntOnline.q)}”. Try fewer words, scan the barcode, or add it as a new food.</div>`);
+  }
+  else if(toks.length&&ntQuery.trim().length>=3&&ntOffTimer)html+=offHead+`<div class="nt-note">Looking for products…</div>`;
+  else if(toks.length)html+=`<button class="nt-secondary" onclick="ntSearchOnline()">Search products for “${escHtml(ntQuery.trim())}”</button>`;
   if(!html)html=`<div class="empty" style="padding:28px 0"><div class="empty-icon">🍽️</div><div class="empty-title">Your foods will show up here</div>
     <div class="empty-sub">Scan a barcode, search, or add a new food</div></div>`;
   el.innerHTML=html;
 }
-async function ntSearchOnline(){
+async function ntSearchOnline(auto){
+  clearTimeout(ntOffTimer);ntOffTimer=null;
   const q=(document.getElementById('nt-q')?.value||ntQuery).trim();
   if(!q){document.getElementById('nt-q')?.focus();return;}
-  ntQuery=q;ntOnline='loading';ntRenderList();
+  ntQuery=q;
+  const key=ntNorm(q);
+  if(ntOffCache.has(key)){ntOnline=ntOffCache.get(key);ntRenderList();return;}
+  ntOffTimes=ntOffTimes.filter(t=>Date.now()-t<60000);
+  if(auto&&ntOffTimes.length>=8){ntRenderList();return;} // leaves the "Search products" button
+  ntOffTimes.push(Date.now());
+  ntOnline='loading';ntRenderList();
   let res;
   try{
-    const d=await ntFetch(`${OFF_SEARCH}?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=25${OFF_SPAIN}&fields=${OFF_FIELDS}`);
-    // A product already in my foods shows my (possibly corrected) version
-    const items=(d?.products||[]).filter(p=>p.code).map(ntFromOff).filter(f=>f.per100.kcal!=null)
-      .map(f=>nutri.foods[f.id]&&!nutri.foods[f.id].deleted?nutri.foods[f.id]:f);
-    res={q,items};
+    const d=await ntFetch(`${OFF_SEARCH}?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=50${OFF_SPAIN}&fields=${OFF_FIELDS}`);
+    // Clean up: drop incomplete or impossible entries, merge duplicates, put names that match every word first.
+    // A product already in my foods shows my (possibly corrected) version.
+    const toks=key.split(/\s+/).filter(Boolean),seen=new Set();
+    const items=(d?.products||[]).filter(p=>p.code).map(ntFromOff).filter(ntOffGood)
+      .filter(f=>{const k=ntNorm(f.name)+'|'+ntNorm(f.brand);if(seen.has(k))return false;seen.add(k);return true;})
+      .map((f,i)=>({f,i,m:toks.every(t=>ntNorm(f.name+' '+f.brand).includes(t))?0:1}))
+      .sort((a,b)=>a.m-b.m||a.i-b.i).slice(0,15)
+      .map(({f})=>nutri.foods[f.id]&&!nutri.foods[f.id].deleted?nutri.foods[f.id]:f);
+    res={q,items};ntOffCache.set(key,res);
   }catch(e){res={q,error:e.message};}
   if(ntQuery.trim()===q&&ntOnline==='loading'){ntOnline=res;ntRenderList();}
 }
@@ -4057,21 +4256,27 @@ function ntOpenEntry(id){
   ntShowPortion({...(lib&&!lib.deleted?lib:{source:'manual'}),id:e.foodId,name:e.name,brand:e.brand,per100:e.per100},e);
 }
 function ntShowPortion(food,entry){
+  const rec=!entry&&ntMode==='recipe';
   ntPortion={food,entry,meal:entry?.meal||ntMeal};
-  const p=food.per100||{},g=entry?entry.grams:(food.lastGrams||food.serving||100);
-  const chips=[];
-  if(food.serving)chips.push([food.serving,`1 serving · ${food.serving} g`]);
-  if(food.lastGrams&&food.lastGrams!==food.serving)chips.push([food.lastGrams,`Last time · ${food.lastGrams} g`]);
-  if(food.serving!==100&&food.lastGrams!==100)chips.push([100,'100 g']);
-  const mealSel=entry?`<div class="nt-actions">${NT_MEALS.map(m=>`<button class="nt-chip${m.id===entry.meal?' on':''}" onclick="ntPortionMeal(this,'${m.id}')">${m.label}</button>`).join('')}</div>`:'';
-  ntSheet('nt-sheet2',`${ntHead(escHtml(food.name),escHtml([food.brand,`${ntR(p.kcal)} kcal per 100 g`].filter(Boolean).join(' · ')),'nt-sheet2')}
-    ${mealSel}
+  const p=food.per100||{},g=entry?entry.grams:ntDefaultPortion(food).g;
+  // Serving choices, in everyday words first: "1 pot (125 g)", ½ and 2 of it, last time, 100 g
+  const opts=[],add=(label,v)=>{v=Math.round(v*10)/10;if(v>0&&!opts.some(o=>Math.abs(o[1]-v)<0.01))opts.push([label,v]);};
+  const units=ntUnits(food);
+  units.forEach(([l,v])=>add(ntUnitLabel(l,v),v));
+  if(units[0]){add(`½ · ${ntFmtG(units[0][1]/2)} g`,units[0][1]/2);add(`× 2 · ${ntFmtG(units[0][1]*2)} g`,units[0][1]*2);}
+  if(food.lastGrams)add(`Last time · ${ntFmtG(food.lastGrams)} g`,food.lastGrams);
+  add('100 g',100);
+  const mealSel=rec?'':`<div class="nt-actions">${NT_MEALS.map(m=>`<button class="nt-chip${m.id===ntPortion.meal?' on':''}" onclick="ntPortionMeal(this,'${m.id}')">${m.label}</button>`).join('')}</div>`;
+  ntSheet('nt-sheet2',`${ntHead(escHtml(food.name),escHtml([food.brand&&food.brand!=='Generic'?food.brand:'',`${ntR(p.kcal)} kcal per 100 g`].filter(Boolean).join(' · ')),'nt-sheet2')}
+    <div class="nt-pbig"><b id="nt-pk">—</b><span>kcal</span></div>
+    <div class="nt-pmac" id="nt-prev"></div>
+    <div class="nt-actions" id="nt-servings">${opts.map(([l,v])=>`<button class="nt-chip" data-g="${v}" onclick="document.getElementById('nt-g').value=${v};ntPortionPreview()">${escHtml(l)}</button>`).join('')}</div>
     <div class="nt-form"><label class="full">Amount (g)
       <input id="nt-g" class="nt-input" type="text" inputmode="decimal" value="${g??''}" oninput="ntPortionPreview()"
         onkeydown="if(event.key==='Enter')ntPortionSave()"></label></div>
-    <div class="nt-actions" style="margin-top:8px">${chips.map(([v,l])=>`<button class="nt-chip" onclick="document.getElementById('nt-g').value=${v};ntPortionPreview()">${l}</button>`).join('')}</div>
-    <div class="nt-preview" id="nt-prev"></div>
-    <button class="nt-primary" onclick="ntPortionSave()">${entry?'Save':ntMode==='recipe'?'Add to recipe':'Add to '+ntMealLabel(ntMeal)}</button>
+    <div style="height:12px"></div>
+    ${mealSel}
+    <button class="nt-primary" id="nt-psave" onclick="ntPortionSave()">${entry?'Save':rec?'Add to recipe':'Add to '+ntMealLabel(ntPortion.meal)}</button>
     <button class="nt-secondary" onclick="ntOpenEditor(ntPortion.food)">Fix food values</button>
     ${entry?`<button class="nt-secondary nt-danger" onclick="ntDeleteEntry()">Remove</button>`:''}`);
   ntPortionPreview();
@@ -4079,12 +4284,14 @@ function ntShowPortion(food,entry){
 function ntPortionMeal(btn,meal){
   ntPortion.meal=meal;
   btn.parentElement.querySelectorAll('.nt-chip').forEach(b=>b.classList.toggle('on',b===btn));
+  const s=document.getElementById('nt-psave');if(s&&!ntPortion.entry)s.textContent='Add to '+ntMealLabel(meal);
 }
 function ntPortionPreview(){
   const el=document.getElementById('nt-prev');if(!el||!ntPortion)return;
-  const n=ntScale(ntPortion.food.per100,ntNum(document.getElementById('nt-g').value)||0);
-  el.innerHTML=[['kcal','kcal'],['protein','Protein'],['carbs','Carbs'],['fat','Fat']].map(([k,l])=>
-    `<div class="exs-tile"><div class="exs-tile-val" style="color:${NT_COLORS[k]}">${ntR(n[k])}</div><div class="exs-tile-lab">${l}</div></div>`).join('');
+  const g=ntNum(document.getElementById('nt-g').value)||0,n=ntScale(ntPortion.food.per100,g);
+  const k=document.getElementById('nt-pk');if(k)k.textContent=ntR(n.kcal);
+  el.innerHTML=[['protein','P'],['carbs','C'],['fat','F']].map(([key,l])=>`<span>${l} <b>${n[key]==null?'—':Math.round(n[key]*10)/10} g</b></span>`).join('');
+  document.querySelectorAll('#nt-servings .nt-chip').forEach(b=>b.classList.toggle('on',Math.abs(parseFloat(b.dataset.g)-g)<0.01));
 }
 function ntPortionSave(){
   const g=ntNum(document.getElementById('nt-g')?.value);
@@ -4096,10 +4303,10 @@ function ntPortionSave(){
     ntCloseAll();ntMode='day';renderRecipeSheet();return;
   }
   if(entry){entry.grams=g;entry.meal=meal;}
-  else{ntAddEntry(food,g,ntMeal);ntRemember(food,g);}
+  else{ntAddEntry(food,g,meal);ntRemember(food,g);}
   ntSave('days',ntDate);
   ntCloseAll();renderNutrition();
-  if(!entry)showToast(`✓ ${food.name} added`);
+  if(!entry)showToast(`✓ ${food.name} → ${ntMealLabel(meal)}`);
 }
 function ntAddEntry(food,g,meal){
   const day=nutri.days[ntDate]||(nutri.days[ntDate]={date:ntDate,entries:[]});

@@ -1,4 +1,4 @@
-const CACHE = 'gymtracker-v57';
+const CACHE = 'gymtracker-v58';
 const PRECACHE = [
   './index.html',
   './manifest.json',
