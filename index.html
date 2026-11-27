@@ -270,6 +270,11 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);min-
 .exs-sess{font-size:11px;color:var(--ink2);}
 .exs-pr{font-size:10px;font-weight:700;color:var(--gold);}
 .exs-sets{font-family:'DM Mono',monospace;font-size:12px;color:var(--ink);}
+.exs-act{background:none;border:1px solid var(--line);color:var(--ink2);border-radius:7px;padding:3px 9px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;}
+.exs-act-del{color:var(--danger);border-color:rgba(255,85,85,.35);}
+.exs-ed-set{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.exs-ed-in{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--ink);font-family:'DM Mono',monospace;font-size:16px;text-align:center;padding:9px 4px;outline:none;}
+.exs-ed-in:focus{border-color:var(--accent);}
 .exs-notes{font-size:11px;color:var(--ink2);margin-top:3px;font-style:italic;}
 .ex-name-link{cursor:pointer;}
 .exs-howto{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:14px;}
@@ -1795,11 +1800,11 @@ function exUnitByName(name){
 }
 function getExerciseHistory(name){
   const n=name.trim().toLowerCase(),out=[];
-  for(const l of Object.values(allLogs)){
+  for(const [key,l] of Object.entries(allLogs)){
     for(const [id,d] of Object.entries(l.data||{})){
       const sets=(d.sets||[]).filter(s=>s.weight||s.reps);
       if(!sets.length||(exNameIn(l,id)||'').toLowerCase()!==n)continue;
-      out.push({date:l.date,session:l.session,extra:!!l.adhocExercises?.some(e=>e.id===id),sets,notes:d.notes||''});
+      out.push({key,id,date:l.date,session:l.session,extra:!!l.adhocExercises?.some(e=>e.id===id),sets,notes:d.notes||''});
     }
   }
   return out.sort((a,b)=>b.date.localeCompare(a.date)||a.session.localeCompare(b.session));
@@ -1833,8 +1838,70 @@ function fillLibPhotos(){
   });
 }
 function closeExerciseSheet(){document.getElementById('ex-sheet')?.remove();}
+// ── Edit or delete one entry of an exercise's history (one exercise in one workout) ──
+let exsState=null;
+function editHistEntry(i){
+  const h=exsState?.hist[i],row=document.getElementById('exs-row-'+i);if(!h||!row)return;
+  const setRow=(s,j)=>`<div class="exs-ed-set"${j!=null?` data-o="${j}"`:''}>
+      <input class="exs-ed-in" data-f="w" type="text" inputmode="decimal" autocomplete="off" value="${escHtml(s.weight||'')}" placeholder="${exsState.unit}">
+      <span class="focus-times">×</span>
+      <input class="exs-ed-in" data-f="r" type="text" inputmode="numeric" autocomplete="off" value="${escHtml(s.reps||'')}" placeholder="reps">
+      <button class="rm-btn" onclick="this.parentElement.remove()" aria-label="Remove set">×</button>
+    </div>`;
+  row.innerHTML=`<div class="exs-row-head"><span class="exs-date">${fmtDate(h.date)}</span>
+      <span class="exs-sess">${escHtml(workoutDefs[h.session]?.label||h.session)}</span></div>
+    <div id="exs-ed-sets">${h.sets.map((st,j)=>setRow(st,j)).join('')}</div>
+    <button class="focus-add" style="margin-top:4px" onclick="document.getElementById('exs-ed-sets').insertAdjacentHTML('beforeend',${escHtml(JSON.stringify(setRow({})))})">+ Set</button>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="save-btn save-btn-secondary" style="padding:11px" onclick="showExerciseSheet(exsState.name)">Cancel</button>
+      <button class="save-btn" style="flex:2;padding:11px;background:var(--accent)" onclick="saveHistEntry(${i})">Save</button>
+    </div>`;
+  row.querySelector('.exs-ed-in')?.focus();
+}
+function saveHistEntry(i){
+  const h=exsState?.hist[i],row=document.getElementById('exs-row-'+i);if(!h||!row)return;
+  const vals=[...row.querySelectorAll('.exs-ed-set')].map(r=>({
+    weight:r.querySelector('[data-f=w]').value.trim().replace(',','.'),
+    reps:r.querySelector('[data-f=r]').value.trim(),o:r.dataset.o}));
+  const bad=vals.find(v=>(v.weight&&isNaN(+v.weight))||(v.reps&&!/^\d+$/.test(v.reps)));
+  if(bad){showToast('Weight and reps must be numbers');return;}
+  const kept=vals.filter(v=>v.weight||v.reps);
+  if(!kept.length){deleteHistEntry(i);return;}
+  if(h.key===logKey())persistLog(false); // flush a workout in progress before changing its log
+  const d=allLogs[h.key]?.data?.[h.id];if(!d)return;
+  const old=(d.sets||[]).filter(s=>s.weight||s.reps);
+  // each set keeps its own timings and note; only the numbers change
+  d.sets=kept.map(v=>({...(v.o!=null?old[+v.o]:{}),weight:v.weight,reps:v.reps}));
+  commitHistChange(h.key,'Entry updated');
+}
+function deleteHistEntry(i){
+  const h=exsState?.hist[i];if(!h)return;
+  if(!confirm(`Delete ${exsState.name} from ${fmtDate(h.date)} (${workoutDefs[h.session]?.label||h.session})?\n\nOnly this exercise is removed; the rest of that workout stays.`))return;
+  if(h.key===logKey())persistLog(false);
+  const log=allLogs[h.key];if(!log)return;
+  delete log.data[h.id];
+  log.adhocExercises=(log.adhocExercises||[]).filter(e=>e.id!==h.id);
+  if(log.order)log.order=log.order.filter(x=>x!==h.id);
+  const empty=!Object.values(log.data).some(d=>d.sets?.some(s=>s.weight||s.reps))&&!log.adhocExercises.length;
+  if(empty&&!hiddenCopies[h.key]){ // nothing else was logged that day: remove the whole workout
+    forgetLog(h.key);saveAll();deleteFromCloud(h.key);
+    commitHistChange(null,'Entry deleted');return;
+  }
+  commitHistChange(h.key,'Entry deleted');
+}
+function commitHistChange(key,msg){
+  if(key){saveAll();saveToCloud(key);}
+  updateStats();
+  if(!key||key===logKey()){loadFormFromLogs();}
+  if(currentView==='log')renderLog();else if(currentView==='history')renderHistory();
+  const panel=document.querySelector('#ex-sheet .exs-panel'),top=panel?.scrollTop||0;
+  showExerciseSheet(exsState.name);
+  const np=document.querySelector('#ex-sheet .exs-panel');if(np)np.scrollTop=top;
+  showToast(msg);
+}
 function showExerciseSheet(name){
   closeExerciseSheet();
+  if(currentView==='log')persistLog(false); // include sets typed in the last moment of a workout in progress
   const hist=getExerciseHistory(name),unit=exUnitByName(name);
   const isLoad=unit==='kg'||unit==='lb';
   const w=s=>parseFloat(s.weight)||0,r=s=>parseInt(s.reps)||0;
@@ -1857,14 +1924,18 @@ function showExerciseSheet(name){
       ${libImgs.length?`<div class="lib-img-row">${libImgs.map(u=>`<img src="${u}" loading="lazy" alt="">`).join('')}</div>`:''}
       ${lib.instructions?.length?`<ol class="lib-steps-ordered">${lib.instructions.map(t=>`<li>${escHtml(t)}</li>`).join('')}</ol>`:''}
     </details>`:'';
-  const rows=hist.map(h=>{
+  exsState={name,hist,unit};
+  const rows=hist.map((h,i)=>{
     const sess=workoutDefs[h.session];
-    return`<div class="exs-row">
+    return`<div class="exs-row" id="exs-row-${i}">
       <div class="exs-row-head">
         <span class="exs-date">${fmtDate(h.date)}</span>
         <span class="exs-sess">${escHtml(sess?.label||h.session)}</span>
         ${h.extra?'<span class="adhoc-badge">EXTRA</span>':''}
         ${recordDates.has(h.date)&&Math.max(...h.sets.map(w))===byDate[h.date]?'<span class="exs-pr">🏆 Record</span>':''}
+        <span style="flex:1"></span>
+        <button class="exs-act" onclick="editHistEntry(${i})">Edit</button>
+        <button class="exs-act exs-act-del" onclick="deleteHistEntry(${i})">Delete</button>
       </div>
       <div class="exs-sets">${h.sets.map(fmtSet).join(' · ')}</div>
       ${h.notes?`<div class="exs-notes">${escHtml(h.notes)}</div>`:''}
